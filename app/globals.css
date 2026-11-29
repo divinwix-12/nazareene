@@ -495,13 +495,10 @@ ul, ol { padding: 0; list-style: none; }
 .dark .marquee__item .o, .deep .marquee__item .o { -webkit-text-stroke-color: var(--mint-cream); }
 
 /* ---------- the Word (3D Bible) ---------- */
-.word { background: var(--graphite-3); color: var(--mint-cream); height: 600vh; position: relative; }
-.word__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.word.is-static { height: auto; }
-.word.is-static .word__sticky { position: relative; height: auto; min-height: 100svh; }
+.word { background: var(--graphite-3); color: var(--mint-cream); position: relative; overflow: hidden; }
 .word__pin {
   position: relative;
-  height: 100%;
+  min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
   align-items: center;
@@ -1121,3 +1118,24 @@ ul, ol { padding: 0; list-style: none; }
 .vcard__title { font-size: 1.12rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
 .vcard__speaker { color: var(--ink-soft); font-size: .92rem; }
 .vcard__yt { position: absolute; right: 10px; top: 10px; padding: 4px 9px; border-radius: 999px; background: rgba(20,20,20,.6); color: #fff; font-size: .7rem; font-weight: 600; letter-spacing: .04em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* ---------- Bible: swipe to read ---------- */
+.bible-col { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.bible-stage { width: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: var(--radius); }
+.bible-stage:active { cursor: grabbing; }
+.bible-stage:focus-visible { outline: 2px solid rgba(255, 218, 31, 0.55); outline-offset: 8px; }
+.bible-controls { display: flex; align-items: center; gap: 16px; margin-top: clamp(6px, 1.5vw, 18px); }
+.bible-controls .word__progress { margin-top: 0; }
+.word__dot { padding: 12px 3px; cursor: pointer; display: block; }
+.word__dot i { display: block; width: 34px; height: 3px; border-radius: 3px; background: rgba(247,255,247,.18); position: relative; overflow: hidden; }
+.word__dot b { position: absolute; inset: 0; background: var(--bright-gold); }
+.word__dot:hover i { background: rgba(247,255,247,.32); }
+.round-btn--dark { color: var(--mint-cream); box-shadow: inset 0 0 0 1px var(--line-light); }
+.round-btn--dark:hover { background: var(--mint-cream); color: var(--graphite); }
+.round-btn--gold { background: var(--bright-gold); color: var(--graphite); box-shadow: none; }
+.round-btn--gold:hover { background: var(--mint-cream); color: var(--graphite); }
+.bible-hint { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(247,255,247,.6); }
+.bible-hint__hand { display: inline-block; color: var(--bright-gold); font-size: 1.1rem; }
+@media (max-width: 860px) {
+  .bible-stage { height: calc(var(--ph) * 1.3); }
+}

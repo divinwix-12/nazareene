@@ -64,8 +64,8 @@ In headings, wrap a word in `*asterisks*` (for example `"Plan your *visit*"`) to
 
 - Every animation uses Framer Motion: `useScroll` and `useTransform` for scroll-linked effects, plus
   `whileInView`, variants and `AnimatePresence`.
-- The Bible section is a 600vh-tall section with a sticky stage. Its single scroll progress value drives the
-  book's tilt, the cover, each leaf turning, the captions and the dove rising.
+- The Bible is turned by the visitor: swipe or drag across it, tap either half, use the arrows and dots, or press ← →.
+  One `page` motion value (0–4) drives the tilt, the cover, each leaf, the captions and the dove.
 - `MotionConfig reducedMotion="user"` respects the visitor's reduced-motion setting. The Bible then shows one
   open spread, without the scroll animation.
 

@@ -1,30 +1,99 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useTransform,
+  type AnimationPlaybackControls,
+  type MotionValue,
+  type PanInfo,
+} from "framer-motion";
 import { BIBLE } from "@/lib/content";
-import { Mark } from "./Mark";
+import { ChevronLeft, ChevronRight, Mark } from "./Mark";
 
 /*
-  The Word: a 3D Bible pinned in place (position: sticky) while you scroll.
-  It turns to face you, the cover opens, three leaves turn, and the dove of
-  the Nazarene emblem rises out of the open book.
+  The Word: a 3D Bible you turn yourself.
+  Swipe / drag across the book (pages follow your finger), tap either half,
+  use the arrows or dots, or the ← → keys.
 
-  Everything is driven by one scroll progress value (0 → 1), mapped onto a
-  timeline measured in "beats" (T beats in total).
+  One motion value, `page` (0 = closed … 4 = last spread + dove), drives
+  everything. It is mapped onto a timeline measured in "beats" (T in total)
+  that choreographs the tilt, the cover, each leaf, the captions and the dove.
 */
 const T = 8;
 const at = (beat: number) => beat / T;
 const LEAF_START = (i: number) => 1.8 + i * 1.4;
 const END = LEAF_START(BIBLE.leaves.length - 1) + 1.6; // all leaves turned: the dove rises (beat 6.2)
 const STEP_EDGES = [0.55, 2.25, 3.65, 5.05]; // when the copy beside the book changes
+const LAST = BIBLE.steps.length - 1; // 4
+const PAGE_BEATS = [0, 1.6, 2.95, 4.35, 7.6]; // where each resting page sits on the timeline
+const clamp = (v: number) => Math.min(LAST, Math.max(0, v));
 
 export function Bible() {
-  const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const still = useMotionValue(at(1.6)); // reduced motion: show the first open spread
-  const p = reduced ? still : scrollYProgress;
+  const page = useMotionValue(0);
+  const beat = useTransform(page, [0, 1, 2, 3, 4], PAGE_BEATS);
+  const p = useTransform(beat, (b) => b / T);
+  const [index, setIndex] = useState(0);
+  const [touched, setTouched] = useState(false);
+  const anim = useRef<AnimationPlaybackControls | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const panStart = useRef(0);
+  const inView = useInView(stage, { once: true, margin: "0px 0px -30% 0px" });
+
+  useMotionValueEvent(page, "change", (v) => setIndex(Math.round(v)));
+
+  const goTo = (n: number) => {
+    const target = clamp(n);
+    anim.current?.stop();
+    anim.current = animate(page, target, reduced ? { duration: 0 } : { duration: 1.1, ease: [0.65, 0, 0.35, 1] });
+  };
+  const next = () => {
+    setTouched(true);
+    goTo(Math.round(page.get()) + 1);
+  };
+  const prev = () => {
+    setTouched(true);
+    goTo(Math.round(page.get()) - 1);
+  };
+
+  // a small "peek": the cover lifts and settles, hinting that the book opens
+  useEffect(() => {
+    if (!inView || reduced || touched) return;
+    const t = setTimeout(() => {
+      anim.current = animate(page, [0, 0.22, 0], { duration: 1.6, ease: "easeInOut" });
+    }, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView]);
+
+  const onPanStart = () => {
+    setTouched(true);
+    anim.current?.stop();
+    panStart.current = page.get();
+  };
+  const onPan = (_: PointerEvent, info: PanInfo) => {
+    const w = (stage.current?.offsetWidth || 600) * 0.45; // swipe ~half the book = one page
+    page.set(clamp(panStart.current - info.offset.x / w));
+  };
+  const onPanEnd = (_: PointerEvent, info: PanInfo) => {
+    const from = Math.round(panStart.current);
+    if (info.velocity.x < -300) return goTo(from + 1);
+    if (info.velocity.x > 300) return goTo(from - 1);
+    goTo(Math.round(page.get()));
+  };
+  const onTap = (e: MouseEvent | TouchEvent | PointerEvent) => {
+    const r = stage.current?.getBoundingClientRect();
+    const x = "clientX" in e ? e.clientX : (e as TouchEvent).changedTouches?.[0]?.clientX ?? 0;
+    if (!r) return;
+    if (x > r.left + r.width / 2) next();
+    else prev();
+  };
 
   // book
   const x = useTransform(p, [0, at(1.3)], ["-25%", "0%"]);
@@ -52,33 +121,42 @@ export function Bible() {
   const doveScale = useTransform(p, [at(END + 0.1), at(END + 1.2)], [0.55, 1]);
 
   return (
-    <section ref={ref} className={`word ${reduced ? "is-static" : ""}`} aria-labelledby="word-title">
-      <div className="word__sticky">
-        <div className="word__bg" />
-        <div className="wrap word__pin">
-          <div className="word__copy">
-            <span className="eyebrow">The Word</span>
-            <h2 id="word-title" className="h2 mt-2">
-              Open the book that <em className="serif gold">shapes</em> everything we do.
-            </h2>
-            <div className="word__steps">
-              {BIBLE.steps.map((s, i) => (
-                <Step key={i} i={i} p={p}>
-                  <span className="tag">{s.tag}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </Step>
-              ))}
-            </div>
-            <div className="word__progress" aria-hidden="true">
-              <Bar p={p} from={0.3} to={1.5} />
-              {BIBLE.leaves.map((_, i) => (
-                <Bar key={i} p={p} from={LEAF_START(i)} to={LEAF_START(i) + 1} />
-              ))}
-            </div>
+    <section className="word" aria-labelledby="word-title">
+      <div className="word__bg" />
+      <div className="wrap word__pin">
+        <div className="word__copy">
+          <span className="eyebrow">The Word</span>
+          <h2 id="word-title" className="h2 mt-2">
+            Open the book that <em className="serif gold">shapes</em> everything we do.
+          </h2>
+          <div className="word__steps" aria-live="polite">
+            {BIBLE.steps.map((s, i) => (
+              <Step key={i} i={i} p={p} current={index === i}>
+                <span className="tag">{s.tag}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </Step>
+            ))}
           </div>
+        </div>
 
-          <div className="bible-stage" aria-hidden="true">
+        <div className="bible-col">
+          <motion.div
+            ref={stage}
+            className="bible-stage"
+            role="group"
+            aria-roledescription="book"
+            aria-label={`Bible, page ${index + 1} of ${LAST + 1}. Swipe, tap, or use the arrow keys to turn the page.`}
+            tabIndex={0}
+            onPanStart={onPanStart}
+            onPan={onPan}
+            onPanEnd={onPanEnd}
+            onTap={onTap}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+              if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+            }}
+          >
             <motion.div className="bible__glow" style={{ opacity: glowOpacity, scale: glowScale, x: "-50%", y: "-50%" }} />
             <motion.div className="bible" style={{ x, y, rotateX, rotateZ, scale }}>
               <div className="bible__shadow" />
@@ -124,7 +202,36 @@ export function Bible() {
             <motion.div className="bible__dove" style={{ opacity: doveOpacity, y: doveY, x: "-50%", scale: doveScale }}>
               <Mark only="dove" />
             </motion.div>
+          </motion.div>
+
+          <div className="bible-controls">
+            <button className="round-btn round-btn--dark" aria-label="Previous page" disabled={index === 0} onClick={prev}>
+              <ChevronLeft />
+            </button>
+            <div className="word__progress">
+              {BIBLE.steps.slice(1).map((_, i) => (
+                <Bar key={i} page={page} i={i} onClick={() => { setTouched(true); goTo(i + 1); }} />
+              ))}
+            </div>
+            <button className="round-btn round-btn--gold" aria-label="Next page" disabled={index === LAST} onClick={next}>
+              <ChevronRight />
+            </button>
           </div>
+          <motion.p
+            className="bible-hint"
+            aria-hidden="true"
+            animate={{ opacity: touched ? 0 : 1, y: touched ? 6 : 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <motion.span
+              className="bible-hint__hand"
+              animate={reduced ? undefined : { x: [8, -14, 8] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              ←
+            </motion.span>
+            Swipe or tap to read
+          </motion.p>
         </div>
       </div>
     </section>
@@ -166,48 +273,40 @@ function Page({ side, verse, reference, no }: { side: "l" | "r"; verse: string; 
   );
 }
 
-function Step({ i, p, children }: { i: number; p: MotionValue<number>; children: React.ReactNode }) {
-  // keyframes must stay inside 0–1 and never go backwards (the browser runs these natively)
+function Step({ i, p, current, children }: { i: number; p: MotionValue<number>; current: boolean; children: React.ReactNode }) {
+  // keyframes stay inside 0–1 and never go backwards
   const fade = 0.3;
-  const first = i === 0;
-  const last = i === BIBLE.steps.length - 1;
   const input: number[] = [];
   const op: number[] = [];
   const ys: number[] = [];
-  if (first) {
-    input.push(0);
-    op.push(1);
-    ys.push(0);
+  if (i === 0) {
+    input.push(0); op.push(1); ys.push(0);
   } else {
     const s = STEP_EDGES[i - 1];
-    input.push(at(s), at(s + fade));
-    op.push(0, 1);
-    ys.push(24, 0);
+    input.push(at(s), at(s + fade)); op.push(0, 1); ys.push(24, 0);
   }
-  if (last) {
-    input.push(1);
-    op.push(1);
-    ys.push(0);
+  if (i === LAST) {
+    input.push(1); op.push(1); ys.push(0);
   } else {
     const e = STEP_EDGES[i];
-    input.push(at(e - fade * 0.2), at(e + fade * 0.6));
-    op.push(1, 0);
-    ys.push(0, -24);
+    input.push(at(e - fade * 0.2), at(e + fade * 0.6)); op.push(1, 0); ys.push(0, -24);
   }
   const opacity = useTransform(p, input, op);
   const y = useTransform(p, input, ys);
   return (
-    <motion.div className="word__step" style={{ opacity, y }} aria-hidden={undefined}>
+    <motion.div className="word__step" style={{ opacity, y, pointerEvents: current ? "auto" : "none" }} aria-hidden={!current}>
       {children}
     </motion.div>
   );
 }
 
-function Bar({ p, from, to }: { p: MotionValue<number>; from: number; to: number }) {
-  const scaleX = useTransform(p, [at(from), at(to)], [0, 1]);
+function Bar({ page, i, onClick }: { page: MotionValue<number>; i: number; onClick: () => void }) {
+  const scaleX = useTransform(page, [i, i + 1], [0, 1]);
   return (
-    <i>
-      <motion.b style={{ scaleX, originX: 0 }} />
-    </i>
+    <button className="word__dot" aria-label={`Go to spread ${i + 1}`} onClick={onClick}>
+      <i>
+        <motion.b style={{ scaleX, originX: 0 }} />
+      </i>
+    </button>
   );
 }

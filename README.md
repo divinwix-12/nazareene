@@ -1,19 +1,48 @@
 # Church of the Nazarene, Gatenga: website
 
-A multi-page static website for the Church of the Nazarene in Gatenga (Kicukiro, Kigali, Rwanda).
-No build step: open `index.html` in a browser, or host the folder on any static host (GitHub Pages, Netlify, etc.).
+A multi-page website for the Church of the Nazarene in Gatenga (Kicukiro, Kigali, Rwanda), built with
+**Next.js** (App Router, TypeScript) and **Framer Motion**, with **Lenis** smooth scrolling.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # static export to ./out
+```
+
+`npm run build` produces a plain static site in `out/` (`output: "export"` in `next.config.ts`). Upload that
+folder to any static host: Netlify, Vercel, Cloudflare Pages or GitHub Pages. To preview the build locally,
+run `npx serve out`.
 
 ## Pages
 
-| File | Contents |
+| Route | Contents |
 | --- | --- |
-| `index.html` | Hero, about intro, scroll-driven 3D Bible, ministries slider, global stats, Instagram strip |
-| `about.html` | Story and timeline, mission and vision, core values, logo meaning, Nazarene Essentials, beliefs, leadership |
-| `ministries.html` | Worship, NYI, NDI, children, NMI, NCM, plus the Be · Do · Go band |
-| `gallery.html` | Photo grid with lightbox and an Instagram call-to-action |
-| `visit.html` | What to expect, map and location, FAQ |
+| `/` | Hero, about intro, scroll-driven 3D Bible, ministries slider, Sunday service, global stats, Instagram strip |
+| `/about/` | Story and timeline, mission and vision, core values, logo meaning, Nazarene Essentials, beliefs, leadership |
+| `/ministries/` | Worship, NYI, NDI, children, NMI, NCM, plus the Be · Do · Go band |
+| `/gallery/` | 24-photo grid with lightbox |
+| `/visit/` | What to expect, map and location, FAQ |
 
-## Palette
+## Where things live
+
+```
+app/                 routes (page.tsx per page), layout, global styles, fonts, favicon
+components/
+  Transition.tsx     curtain page transitions + logo preloader (first visit per session)
+  Motion.tsx         Reveal, RevealGroup, SplitText, WordFill, Media (parallax image), Counter, Marquee
+  Bible.tsx          the sticky, scroll-linked 3D Bible
+  Hero.tsx           home hero (frame-to-full-bleed on scroll)
+  Sections.tsx       ministries rail, value stack, logo meaning, accordion, gallery + lightbox
+  Header.tsx, Footer.tsx, Links.tsx (TLink / magnetic Btn), Blocks.tsx, Mark.tsx
+lib/content.ts       ALL text: service times, pastor, ministries, beliefs, values, verses, FAQs
+public/img/          photos (from Instagram @nazarene_gatenga) and logo files
+```
+
+To change any text, edit `lib/content.ts`. To swap a photo, replace the file in `public/img/` and keep the name.
+
+## Palette and type
 
 ```css
 --mint-cream: #f7fff7ff;
@@ -22,47 +51,33 @@ No build step: open `index.html` in a browser, or host the folder on any static 
 --bright-gold: #ffda1fff;
 ```
 
-Type: **Inter Tight** for headings and body, **Instrument Serif** (italic) for accents. Both are self-hosted in `assets/fonts/`.
+**Inter Tight** for headings and body, **Instrument Serif** italic for accents. Both are self-hosted via `next/font/local`.
+In headings, wrap a word in `*asterisks*` (for example `"Plan your *visit*"`) to set it in the serif accent.
 
-## Adding photos (from Instagram @nazarene_gatenga)
+## Motion
 
-Every image slot shows a designed placeholder until a photo with the matching file name is put in `assets/img/`.
-Nothing else needs to change. The site picks the photo up automatically and applies the house treatment:
-black and white with high contrast, plus a green tint that fades to full colour on hover. Photos therefore match
-even if they were shot in different light.
+- Every animation uses Framer Motion: `useScroll` and `useTransform` for scroll-linked effects, plus
+  `whileInView`, variants and `AnimatePresence`.
+- The Bible section is a 600vh-tall section with a sticky stage. Its single scroll progress value drives the
+  book's tilt, the cover, each leaf turning, the captions and the dove rising.
+- `MotionConfig reducedMotion="user"` respects the visitor's reduced-motion setting. The Bible then shows one
+  open spread, without the scroll animation.
 
-| File name | Where it appears |
-| --- | --- |
-| `hero.jpg` | Home: full-screen hero (landscape, at least 2000px wide) |
-| `intro-1.jpg`, `intro-2.jpg`, `intro-3.jpg` | Home: "Your church family" section |
-| `ministry-worship.jpg`, `ministry-youth.jpg`, `ministry-discipleship.jpg`, `ministry-children.jpg`, `ministry-missions.jpg`, `ministry-compassion.jpg` | Home slider and the Ministries page |
-| `visit.jpg` | "Join us" banners (Home, About, Ministries, Visit) |
-| `gallery-01.jpg` … `gallery-24.jpg` | Gallery page (the first six also appear on Home) |
-| `about-hero.jpg`, `story.jpg` | About page |
-| `ministries-hero.jpg` | Ministries page header |
-| `visit-hero.jpg` | Visit page header |
-| `team/leader-1.png` … `team/leader-4.png` | About → "Meet our leaders" (**transparent cut-out PNGs**) |
+## Photos
 
-The **Meet our leaders** section stays hidden until at least one `team/leader-N.png` exists.
-Edit the names and roles in `about.html` (search for "Pastor’s name").
-
-The photos currently in `assets/img/` come from the church's Instagram (@nazarene_gatenga). The pastor's cut-out
-(`team/leader-1.png`) was made from the "Sunday Service" poster, with the background removed.
+The photos in `public/img/` come from the church's Instagram (@nazarene_gatenga). They are shown in black and white
+with high contrast and turn to colour on hover. The pastor's cut-out (`public/img/team/leader-1.png`) was made from
+the "Sunday Service" poster, with the background removed. To add leaders, add entries to `LEADERS` in `lib/content.ts`
+and cut-out PNGs in `public/img/team/`.
 
 ## Content to confirm
 
-- Service times. These come from the Instagram poster: "Every Sunday from 8:00 AM to 11:00 PM". The site shows **8:00 – 11:00 AM**, assuming "PM" was a typo.
-- The exact map pin. The map currently shows the Gatenga area (`visit.html`, the `iframe` `src`).
-- The local story of the Gatenga congregation, such as its founding year (`about.html` → "Our story" timeline).
-- Other leaders' names, roles and portraits (`about.html`, `team/leader-2.png` … `leader-4.png`).
+- Service times. The Instagram poster says "Every Sunday from 8:00 AM to 11:00 PM". The site shows **8:00 – 11:00 AM**, assuming "PM" was a typo.
+- The exact map pin. The map shows the Gatenga area (`SITE.mapEmbed` in `lib/content.ts`).
+- The local story of the Gatenga congregation, such as its founding year (`TIMELINE`).
+- Other leaders' names, roles and portraits (`LEADERS`).
+- Set `metadataBase` in `app/layout.tsx` once the site has a domain, so link previews use full URLs.
 
 Denomination content (mission, vision, core values, Nazarene Essentials, beliefs, history, statistics and ministries)
-comes from [nazarene.org](https://nazarene.org/). The logo files in `assets/img/` come from the official
-[Church of the Nazarene logo page](https://nazarene.org/logo/).
-
-## Tech
-
-- `assets/css/style.css`: all styles, with design tokens at the top
-- `assets/js/main.js`: all interaction (GSAP, ScrollTrigger, SplitText and Lenis are vendored in `assets/vendor/`)
-- Honours `prefers-reduced-motion`: smooth scroll, pinning and reveals switch off
-- Bible verses use the World English Bible (public domain)
+comes from [nazarene.org](https://nazarene.org/). The logo mark comes from the official
+[Church of the Nazarene logo page](https://nazarene.org/logo/). Bible verses use the World English Bible (public domain).

@@ -23,6 +23,10 @@ const BELOW = "inset(100% 0% 0% 0%)";
 const ABOVE = "inset(0% 0% 100% 0%)";
 
 const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
+/** "/ministries/#worship" → "/ministries/" (the path the router reports) */
+const pathOf = (href: string) => norm(href.split("#")[0].split("?")[0] || "/");
+/** "/ministries/#worship" → "worship" */
+const hashOf = (href: string) => (href.includes("#") ? href.split("#")[1] : "");
 
 export function TransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -55,20 +59,49 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     if (phase === "idle") lenis?.start();
   }, [phase, lenis]);
 
+  // jump to the top, or to a #section if the link had one
+  const scrollToTarget = useCallback(
+    (hash: string, smooth: boolean) => {
+      const el = hash ? document.getElementById(decodeURIComponent(hash)) : null;
+      if (el) {
+        if (lenis) lenis.scrollTo(el, { offset: -100, immediate: !smooth, force: true });
+        else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: smooth ? "smooth" : "auto" });
+      } else {
+        if (lenis) lenis.scrollTo(0, { immediate: !smooth, force: true });
+        else window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+      }
+    },
+    [lenis]
+  );
+
   // once the new route has rendered under the curtain, lift it
   useEffect(() => {
-    if (phase === "covered" && target.current && norm(pathname) === norm(target.current)) {
+    if (phase === "covered" && target.current && norm(pathname) === pathOf(target.current)) {
+      const hash = hashOf(target.current);
       target.current = null;
-      window.scrollTo(0, 0);
-      lenis?.scrollTo(0, { immediate: true, force: true });
-      setPhase("reveal");
+      // let the new page lay out before measuring a #section
+      requestAnimationFrame(() => {
+        scrollToTarget(hash, false);
+        setPhase("reveal");
+      });
     }
-  }, [pathname, phase, lenis]);
+  }, [pathname, phase, scrollToTarget]);
+
+  // safety net: never leave the curtain down (slow network, failed navigation…)
+  useEffect(() => {
+    if (phase !== "covered") return;
+    const t = setTimeout(() => {
+      target.current = null;
+      setPhase("reveal");
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [phase]);
 
   const go = useCallback(
     (href: string) => {
-      if (norm(href) === norm(pathname)) {
-        lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: "smooth" });
+      if (pathOf(href) === norm(pathname)) {
+        // same page: just scroll (to the #section if there is one)
+        scrollToTarget(hashOf(href), true);
         return;
       }
       if (reduced) {
@@ -79,7 +112,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
       setReady(false);
       setPhase("cover");
     },
-    [pathname, router, lenis, reduced]
+    [pathname, router, reduced, scrollToTarget]
   );
 
   const onCurtainDone = () => {

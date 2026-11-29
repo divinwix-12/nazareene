@@ -1183,6 +1183,25 @@ ul, ol { padding: 0; list-style: none; }
 .flex-between { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
 .divider { height: 1px; background: var(--line); }
 
+/* ---------- Sunday service band ---------- */
+.service {
+  display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  background: var(--graphite); color: var(--mint-cream);
+  border-radius: calc(var(--radius) + 6px); overflow: hidden;
+}
+.service__portrait { border-radius: 0; aspect-ratio: auto; min-height: clamp(320px, 38vw, 520px); }
+.service__portrait img { width: 96%; height: 94%; }
+.service__info { padding: clamp(26px, 4.5vw, 64px); display: flex; flex-direction: column; justify-content: center; }
+.service__info .eyebrow { color: var(--mint-cream); }
+.service__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: clamp(24px, 3vw, 40px) 0; padding-top: 22px; border-top: 1px solid var(--line-light); }
+.service__list dt { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(247,255,247,.5); }
+.service__list dd { margin: 6px 0 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+.service__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 860px) {
+  .service { grid-template-columns: 1fr; }
+  .service__list { grid-template-columns: 1fr; }
+}
+
 /* ---------- additions ---------- */
 .is-loading .curtain { visibility: visible; }
 .leaf__z { position: absolute; inset: 0; transform-style: preserve-3d; }

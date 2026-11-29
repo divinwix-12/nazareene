@@ -37,7 +37,7 @@ even if they were shot in different light.
 | `intro-1.jpg`, `intro-2.jpg`, `intro-3.jpg` | Home: "Your church family" section |
 | `ministry-worship.jpg`, `ministry-youth.jpg`, `ministry-discipleship.jpg`, `ministry-children.jpg`, `ministry-missions.jpg`, `ministry-compassion.jpg` | Home slider and the Ministries page |
 | `visit.jpg` | "Join us" banners (Home, About, Ministries, Visit) |
-| `gallery-01.jpg` … `gallery-12.jpg` | Gallery page (the first six also appear on Home) |
+| `gallery-01.jpg` … `gallery-24.jpg` | Gallery page (the first six also appear on Home) |
 | `about-hero.jpg`, `story.jpg` | About page |
 | `ministries-hero.jpg` | Ministries page header |
 | `visit-hero.jpg` | Visit page header |
@@ -46,14 +46,15 @@ even if they were shot in different light.
 The **Meet our leaders** section stays hidden until at least one `team/leader-N.png` exists.
 Edit the names and roles in `about.html` (search for "Pastor’s name").
 
+The photos currently in `assets/img/` come from the church's Instagram (@nazarene_gatenga). The pastor's cut-out
+(`team/leader-1.png`) was made from the "Sunday Service" poster, with the background removed.
+
 ## Content to confirm
 
-These details were not available publicly, so the site avoids stating them. Update them when you can:
-
-- Service times. The site currently points people to Instagram for this week's times (`visit.html`, home hero card).
+- Service times. These come from the Instagram poster: "Every Sunday from 8:00 AM to 11:00 PM". The site shows **8:00 – 11:00 AM**, assuming "PM" was a typo.
 - The exact map pin. The map currently shows the Gatenga area (`visit.html`, the `iframe` `src`).
-- The local story of the Gatenga congregation: founding year and pastors (`about.html` → "Our story" timeline).
-- Leader names and roles (`about.html`).
+- The local story of the Gatenga congregation, such as its founding year (`about.html` → "Our story" timeline).
+- Other leaders' names, roles and portraits (`about.html`, `team/leader-2.png` … `leader-4.png`).
 
 Denomination content (mission, vision, core values, Nazarene Essentials, beliefs, history, statistics and ministries)
 comes from [nazarene.org](https://nazarene.org/). The logo files in `assets/img/` come from the official

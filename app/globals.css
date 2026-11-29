@@ -384,8 +384,9 @@ ul, ol { padding: 0; list-style: none; }
   content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
   /* light shade only where text sits (nav strip, bottom copy); the photo itself stays bright */
   background:
+    radial-gradient(60% 55% at 12% 88%, rgba(20,20,20,0.5) 0%, rgba(20,20,20,0) 100%),
     linear-gradient(180deg, rgba(20,20,20,0.3) 0%, rgba(20,20,20,0) 14%),
-    linear-gradient(0deg, rgba(20,20,20,0.55) 0%, rgba(20,20,20,0) 45%);
+    linear-gradient(0deg, rgba(20,20,20,0.45) 0%, rgba(20,20,20,0) 38%);
 }
 .hero__inner { text-shadow: 0 2px 28px rgba(0, 0, 0, 0.35); }
 .hero__inner .btn { text-shadow: none; }
@@ -410,7 +411,7 @@ ul, ol { padding: 0; list-style: none; }
   width: min(280px, 30vw);
   padding: 18px;
   border-radius: 20px;
-  background: rgba(247, 255, 247, 0.1);
+  background: rgba(24, 24, 24, 0.32);
   border: 1px solid rgba(247, 255, 247, 0.18);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);

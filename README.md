@@ -19,7 +19,7 @@ run `npx serve out`.
 
 | Route | Contents |
 | --- | --- |
-| `/` | Hero, about intro, scroll-driven 3D Bible, ministries slider, Sunday service, global stats, Instagram strip |
+| `/` | Hero, about intro, swipe-to-read 3D Bible, ministries slider, Sunday service, global stats, Instagram strip |
 | `/about/` | Story and timeline, mission and vision, core values, logo meaning, Nazarene Essentials, beliefs, leadership |
 | `/ministries/` | Worship, NYI, NDI, children, NMI, NCM, plus the Be · Do · Go band |
 | `/gallery/` | 24-photo grid with lightbox |
@@ -38,7 +38,7 @@ app/                 routes (page.tsx per page), layout, global styles, fonts, f
 components/
   Transition.tsx     curtain page transitions + logo preloader (first visit per session)
   Motion.tsx         Reveal, RevealGroup, SplitText, WordFill, Media (parallax image), Counter, Marquee
-  Bible.tsx          the sticky, scroll-linked 3D Bible
+  Bible.tsx          the swipe-to-read 3D Bible (drag, tap, arrows, keyboard)
   Hero.tsx           home hero (frame-to-full-bleed on scroll)
   Sections.tsx       ministries rail, value stack, logo meaning, accordion, gallery + lightbox
   Header.tsx, Footer.tsx, Links.tsx (TLink / magnetic Btn), Blocks.tsx, Mark.tsx
@@ -66,8 +66,8 @@ In headings, wrap a word in `*asterisks*` (for example `"Plan your *visit*"`) to
   `whileInView`, variants and `AnimatePresence`.
 - The Bible is turned by the visitor: swipe or drag across it, tap either half, use the arrows and dots, or press ← →.
   One `page` motion value (0–4) drives the tilt, the cover, each leaf, the captions and the dove.
-- `MotionConfig reducedMotion="user"` respects the visitor's reduced-motion setting. The Bible then shows one
-  open spread, without the scroll animation.
+- `MotionConfig reducedMotion="user"` respects the visitor's reduced-motion setting. The Bible's
+  pages then change instantly instead of animating.
 
 ## Photos
 

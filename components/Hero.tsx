@@ -15,7 +15,7 @@ export function Hero() {
   // scrolling away: the framed photo grows to full bleed while the copy drifts up and fades
   const inset = useTransform(scrollYProgress, [0, 1], [10, 0]);
   const radius = useTransform(scrollYProgress, [0, 1], [34, 0]);
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -120]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const cardY = useTransform(scrollYProgress, [0, 1], [0, -200]);
@@ -25,8 +25,8 @@ export function Hero() {
       <motion.div
         className="media hero__media"
         style={{ inset, borderRadius: radius }}
-        initial={{ scale: 1.12 }}
-        animate={{ scale: ready ? 1 : 1.12 }}
+        initial={{ scale: 1.04 }}
+        animate={{ scale: ready ? 1 : 1.04 }}
         transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }}
       >
         <motion.div className="media__fill" style={{ scale: imgScale }}>

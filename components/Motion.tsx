@@ -206,7 +206,7 @@ export function Media({
 }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]);
+  const y = useTransform(scrollYProgress, [0, 1], ["-3.5%", "3.5%"]); // gentle: photos are only 1080px
   const clipHidden = "inset(100% 0% 0% 0% round var(--radius))";
   const clipShown = "inset(0% 0% 0% 0% round var(--radius))";
 
@@ -224,7 +224,7 @@ export function Media({
       <motion.div
         className={parallax ? "media__parallax" : "media__fill"}
         style={parallax ? { y } : undefined}
-        initial={reveal ? { scale: 1.25 } : false}
+        initial={reveal ? { scale: 1.08 } : false}
         whileInView={reveal ? { scale: 1 } : undefined}
         viewport={VIEW}
         transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1], delay }}

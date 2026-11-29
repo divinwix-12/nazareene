@@ -76,7 +76,7 @@ export default function Home() {
               </dl>
               <div className="service__actions">
                 <Btn href="/visit/" variant="btn--gold">Plan your visit</Btn>
-                <Btn href={SITE.instagram} variant="btn--ghost" external>Follow on Instagram</Btn>
+                <Btn href="/watch/" variant="btn--ghost"><span className="live-dot" aria-hidden="true" /> Watch live</Btn>
               </div>
             </div>
           </Reveal>

@@ -32,6 +32,11 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <a href="https://www.youtube.com/@nazarenegatenga" target="_blank" rel="noopener">
+                  YouTube · Nazarene TV
+                </a>
+              </li>
+              <li>
                 Gatenga, Kicukiro
                 <br />
                 Kigali, Rwanda

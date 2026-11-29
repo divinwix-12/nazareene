@@ -20,6 +20,7 @@ export const NAV = [
   { href: "/about/", label: "About" },
   { href: "/ministries/", label: "Ministries" },
   { href: "/gallery/", label: "Gallery" },
+  { href: "/watch/", label: "Watch" },
   { href: "/visit/", label: "Visit" },
 ];
 
@@ -170,6 +171,7 @@ export const LEADERS = [
 
 export const FAQS = [
   ["When are your services?", "Sunday service runs every Sunday from 8:00 to 11:00 AM. Special events and announcements are posted on Instagram at @nazarene_gatenga."],
+  ["Can I watch online?", "Yes. Our Sunday service streams live every Sunday from 8:00 AM on our YouTube channel, Nazarene TV (@nazarenegatenga). Recent services are on our Watch page."],
   ["What should I wear?", "Come as you are. You’ll find people dressed in all kinds of ways, and you’ll be welcome however you arrive."],
   ["Is there something for my children?", "Children are always welcome in our church family. Ask a greeter when you arrive about what’s happening for kids that week."],
   ["Can I talk to someone about faith?", "Absolutely. Send us a message on Instagram, or find one of our leaders after the service. We’d love to pray with you and answer your questions."],

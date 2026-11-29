@@ -23,7 +23,13 @@ run `npx serve out`.
 | `/about/` | Story and timeline, mission and vision, core values, logo meaning, Nazarene Essentials, beliefs, leadership |
 | `/ministries/` | Worship, NYI, NDI, children, NMI, NCM, plus the Be · Do · Go band |
 | `/gallery/` | 24-photo grid with lightbox |
+| `/watch/` | Live stream and recent Sunday services from YouTube (Nazarene TV, @nazarenegatenga) |
 | `/visit/` | What to expect, map and location, FAQ |
+
+### YouTube
+
+- The player on `/watch/` plays the channel's uploads playlist, so it always starts at the newest service or live stream with no redeploy. **Watch live** opens `youtube.com/@nazarenegatenga/live`, which YouTube sends to the current stream.
+- The "Recent services" list (date and preacher) is read from the channel's feed at **build time** (`lib/youtube.ts`). It refreshes on each deploy; if the feed can't be reached, `lib/videos.snapshot.json` is used. To refresh it weekly, add a Vercel Deploy Hook and call it on a schedule.
 
 ## Where things live
 

@@ -360,7 +360,17 @@ export function Gallery() {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.45, ease: EASE_OUT }}
                 >
-                  <Image src={GALLERY[index]} alt={`Photo ${index + 1}`} fill sizes="90vw" />
+                  {/* full-screen viewer uses the AI-upscaled (2160px) version */}
+                  <Image
+                    src={GALLERY[index].replace("/img/", "/img/large/")}
+                    alt={`Photo ${index + 1}`}
+                    fill
+                    sizes="90vw"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.src.includes("/large/")) img.src = GALLERY[index];
+                    }}
+                  />
                 </motion.div>
               </AnimatePresence>
             </div>
